@@ -26,6 +26,34 @@ FIX=[ # verified 25 Nov 2026
  (r'\$27/month','$17/month'),
  (r'250 subscribers and 12,000 emails/month','250 subscribers and 2,500 emails/month'),
 ]
+# Factual fixes, 24 Dec 2026: vendor pricing pages read that day. (page slug or '*', old, new). build fails if one no longer matches.
+FACTS=[
+ ('best-free-convertkit-alternatives','but its free plan limits sending and the paid plans climb with your list','and its free plan is generous: up to 10,000 subscribers with unlimited broadcasts. The cost starts when you need its paid features'),
+ ('best-free-convertkit-alternatives','If you want creator friendly email without the cost, these are','If you also want funnels or a course without paying, these are'),
+ ('best-free-convertkit-alternatives','that is a bigger free toolkit than Kit&#8217;s free tier','that is a wider free toolkit. If you only need email and your list is over 2,000, stay on Kit: its free plan holds five times as many contacts'),
+ ('best-free-kartra-alternatives','starts around $99 a month','starts at $59 a month'),
+ ('best-free-kartra-alternatives','replacing a $99 to $199 a month tool with $0','replacing a $59 to $119 a month tool with $0'),
+ ('best-free-kartra-alternatives','Kartra starts around $99/month','Kartra has a 14-day trial, then starts at $59/month'),
+ ('best-free-kajabi-teachable-alternatives','Kajabi starts around $149/month and Teachable&#8217;s free plan takes a big cut of every sale','Kajabi starts at $179/month and Teachable no longer has a free plan: it starts at $39/month and takes 7.5% of each sale on that plan'),
+ ('best-free-kajabi-teachable-alternatives','with no transaction fee surprises like Teachable&#8217;s free plan','and it does not take a transaction fee, while Teachable&#8217;s cheapest plan takes 7.5%'),
+ ('best-free-kajabi-teachable-alternatives','<strong>3. Thinkific','<strong>2. Thinkific'),
+ ('free-marketing-tools','Kajabi&#8217;s $149 a month','Kajabi&#8217;s $179 a month'),
+ ('best-free-clickfunnels-alternatives','ClickFunnels only builds funnels, and charges for it. Systeme.io builds','ClickFunnels bundles email with its funnels, but every plan is paid. Systeme.io builds'),
+ ('systeme-io-review','so we tested it. Here is our honest Systeme.io review for 2026','so we went through its pricing page and plan limits. Here is our Systeme.io review for 2026'),
+ ('systeme-io-review','<li>Sales funnels and landing pages</li>','<li>3 sales funnels, plus landing pages</li>'),
+ ('systeme-io-review','<li>Automation and a simple CRM</li>','<li>1 automation rule and a simple CRM</li>'),
+ ('best-free-activecampaign-alternatives','You lose some of ActiveCampaign&#8217;s advanced depth, but','The big limit: the free plan includes only 1 automation rule, so if automation is why you use ActiveCampaign, look at Brevo first. Otherwise'),
+]
+DROP={'best-free-kajabi-teachable-alternatives':r'<li>(?:(?!</li>).)*Teachable \(free tier\).*?</li>|<p>(?:(?!</p>).)*Teachable \(free tier\).*?</p>'}
+def facts(slug,c):
+    for sl,a,b in FACTS:
+        if sl!=slug: continue
+        assert a in c,(slug,a)
+        c=c.replace(a,b)
+    if slug in DROP:
+        c,n=re.subn(DROP[slug],'',c,flags=re.S); assert n==1,(slug,n)
+    for d in ('\u2013','&#8211;'): c=c.replace(d,'-')
+    return c
 def clean(c):
     c=re.sub(r'<!--.*?-->','',c,flags=re.S)
     c=re.sub(r'https?://stackforfree\.com/go/systemeio/?','/go/systemeio/',c)
@@ -40,6 +68,7 @@ def clean(c):
     c=c.replace('—','-').replace('&#8212;','-')
     for a,b in FIX: c=re.sub(a,b,c)
     return c.strip()
+DISC='<p class="disc">This page has affiliate links. If you sign up through one we may earn a commission, at no cost to you.</p>'
 CSS=open(f'{SRC}/style.css').read()
 def shell(title,desc,path,body,robots='index,follow'):
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -63,9 +92,10 @@ urls=[]
 ALT=[s for s in pages if s.startswith('best-free-')]
 for slug,p in pages.items():
     if slug in ('home','blog'): continue
-    title=html.unescape(p['title']['rendered']).replace(' (Ranked & Tested)',' (Ranked)').replace('(Honest Review)','(Review)'); body=clean(p['content']['rendered'])
+    title=html.unescape(p['title']['rendered']).replace(' (Ranked & Tested)',' (Ranked)').replace('(Honest Review)','(Review)'); title=re.sub(r'^7 Best','Best',title); body=facts(slug,clean(p['content']['rendered']))
     upd='Updated 25 Nov 2026'
-    write(f'/{slug}/',shell(f'{title} | Stack For Free',desc_of(p),f'/{slug}/',f'<article class="doc"><p class="kicker">{upd}</p><h1>{html.escape(title)}</h1>{body}</article>'))
+    disc=DISC if '/go/' in body else ''
+    write(f'/{slug}/',shell(f'{title} | Stack For Free',desc_of(p),f'/{slug}/',f'<article class="doc"><p class="kicker">{upd}</p><h1>{html.escape(title)}</h1>{disc}{body}</article>'))
     urls.append(f'/{slug}/')
 # home
 cards=''.join(f'<a class="card" href="/{s}/"><span class="tool">{html.escape(html.unescape(pages[s]["title"]["rendered"]).replace("Best Free ","").split(" in 20")[0].split(" Alternatives")[0]).lstrip("0123456789 ")}</span><span class="sub">free alternatives</span></a>' for s in sorted(ALT))
