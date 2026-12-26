@@ -55,6 +55,9 @@ FACTS=[
  ('best-free-leadpages-alternatives','it starts around $49/month','plans start at $29/month'),
  ('best-free-leadpages-alternatives','free landing pages bundled with email.','one free landing page bundled with email.'),
  ('best-free-landing-page-builders','free landing pages bundled with email marketing.','one free landing page bundled with email marketing.'),
+ # 26 Dec 2026: vendor pricing pages read that day (Q-186). Canva Free (US$0, 5GB, 1.6M+ templates) and Tally Free (unlimited forms and submissions, fair use) still match the page, no change.
+ ('free-marketing-tools','CapCut (free) handles short form video, captions, and effects for Reels, TikTok, and Shorts, no watermark headaches, no subscription.','CapCut&#8217;s free plan gives you free templates and basic editing tools for short form video on Reels, TikTok, and Shorts. Premium templates, AI features and 1 TB of cloud storage come with CapCut Pro.'),
+ ('free-marketing-tools','Buffer&#8217;s free plan lets you queue posts across your channels so you are not posting manually every day.','Buffer&#8217;s free plan connects up to 3 channels and keeps up to 10 posts scheduled on each, so you are not posting manually every day.'),
 ]
 # meta descriptions that would otherwise carry old prices from the excerpt
 DESCS={
@@ -108,12 +111,13 @@ if os.path.exists(OUT):
 def write(path,doc):
     d=OUT+path; os.makedirs(d,exist_ok=True); open(d+'index.html','w').write(doc)
 urls=[]
-D=lambda u:'2026-11-25' if u in ('/','/about/','/privacy/') else '2026-12-25' # home/about/privacy unchanged since 25 Nov
+UPD26={'free-marketing-tools'} # Q-186 vendor recheck, 26 Dec 2026
+D=lambda u:'2026-11-25' if u in ('/','/about/','/privacy/') else ('2026-12-26' if u.strip('/') in UPD26 else '2026-12-25') # home/about/privacy unchanged since 25 Nov
 ALT=[s for s in pages if s.startswith('best-free-')]
 for slug,p in pages.items():
     if slug in ('home','blog'): continue
     title=html.unescape(p['title']['rendered']).replace(' (Ranked & Tested)',' (Ranked)').replace('(Honest Review)','(Review)'); title=re.sub(r'^7 Best','Best',title); body=facts(slug,clean(p['content']['rendered']))
-    upd='Updated 25 Dec 2026'
+    upd='Updated 26 Dec 2026' if slug in UPD26 else 'Updated 25 Dec 2026'
     disc=DISC if '/go/' in body else ''
     write(f'/{slug}/',shell(f'{title} | Stack For Free',desc_of(p),f'/{slug}/',f'<article class="doc"><p class="kicker">{upd}</p><h1>{html.escape(title)}</h1>{disc}{body}</article>'))
     urls.append(f'/{slug}/')
