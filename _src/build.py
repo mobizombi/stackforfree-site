@@ -58,8 +58,16 @@ FACTS=[
  # 26 Dec 2026: vendor pricing pages read that day (Q-186). Canva Free (US$0, 5GB, 1.6M+ templates) and Tally Free (unlimited forms and submissions, fair use) still match the page, no change.
  ('free-marketing-tools','CapCut (free) handles short form video, captions, and effects for Reels, TikTok, and Shorts, no watermark headaches, no subscription.','CapCut&#8217;s free plan gives you free templates and basic editing tools for short form video on Reels, TikTok, and Shorts. Premium templates, AI features and 1 TB of cloud storage come with CapCut Pro.'),
  ('free-marketing-tools','Buffer&#8217;s free plan lets you queue posts across your channels so you are not posting manually every day.','Buffer&#8217;s free plan connects up to 3 channels and keeps up to 10 posts scheduled on each, so you are not posting manually every day.'),
+ # 27 Dec 2026: vendor pricing pages read that day (Q-198). ActiveCampaign (no free plan, 14-day trial) still matches, no change.
+ ('best-free-mailchimp-alternatives','Mailchimp&#8217;s free plan has gotten more limited every year, so','Mailchimp&#8217;s free plan has gotten more limited every year (it is now 250 contacts and 500 emails a month), so'),
+ ('best-free-mailchimp-alternatives','free by send volume: up to 100,000 contacts, 300 emails/day, plus SMS.','free by send volume: up to 100,000 contacts and 300 emails a day. SMS needs paid credits.'),
+ ('best-free-getresponse-alternatives','free by send volume, up to 100,000 contacts plus SMS.','free by send volume: up to 100,000 contacts and 300 emails a day. SMS needs paid credits.'),
+ ('best-free-getresponse-alternatives','It has a limited free tier.','Yes, a limited one: after the free trial you can keep a free version, but every email carries a GetResponse badge and landing pages are capped at 1,000 visitors a month.'),
+ ('best-free-activecampaign-alternatives','simple automations on a generous free plan.','up to 3 simple automations on a free plan for 250 subscribers.'),
 ]
 # meta descriptions that would otherwise carry old prices from the excerpt
+# <title> overrides (Q-198, 27 Dec 2026): keep '<title> | Stack For Free' at 60 chars or less. The H1 is unchanged.
+TITLES={'free-marketing-tools':'Free Marketing Tools: The Complete $0 Stack'}
 DESCS={
  'best-free-kajabi-teachable-alternatives':'Kajabi starts at $179 a month and Teachable no longer has a free plan. The free ways to host and sell a course in 2026, with limits and fees.',
  'best-free-kartra-alternatives':'Kartra has no free plan and starts at $59 a month. The best free Kartra alternatives in 2026 for email, funnels, pages and courses.',
@@ -112,14 +120,15 @@ def write(path,doc):
     d=OUT+path; os.makedirs(d,exist_ok=True); open(d+'index.html','w').write(doc)
 urls=[]
 UPD26={'free-marketing-tools'} # Q-186 vendor recheck, 26 Dec 2026
-D=lambda u:'2026-11-25' if u in ('/','/about/','/privacy/') else ('2026-12-26' if u.strip('/') in UPD26 else '2026-12-25') # home/about/privacy unchanged since 25 Nov
+UPD27={'best-free-mailchimp-alternatives','best-free-getresponse-alternatives','best-free-activecampaign-alternatives'} # Q-198 vendor recheck, 27 Dec 2026
+D=lambda u:'2026-11-25' if u in ('/','/about/','/privacy/') else ('2026-12-27' if u.strip('/') in UPD27 else ('2026-12-26' if u.strip('/') in UPD26 else '2026-12-25')) # home/about/privacy unchanged since 25 Nov
 ALT=[s for s in pages if s.startswith('best-free-')]
 for slug,p in pages.items():
     if slug in ('home','blog'): continue
     title=html.unescape(p['title']['rendered']).replace(' (Ranked & Tested)',' (Ranked)').replace('(Honest Review)','(Review)'); title=re.sub(r'^7 Best','Best',title); body=facts(slug,clean(p['content']['rendered']))
-    upd='Updated 26 Dec 2026' if slug in UPD26 else 'Updated 25 Dec 2026'
+    upd='Updated 27 Dec 2026' if slug in UPD27 else ('Updated 26 Dec 2026' if slug in UPD26 else 'Updated 25 Dec 2026')
     disc=DISC if '/go/' in body else ''
-    write(f'/{slug}/',shell(f'{title} | Stack For Free',desc_of(p),f'/{slug}/',f'<article class="doc"><p class="kicker">{upd}</p><h1>{html.escape(title)}</h1>{disc}{body}</article>'))
+    write(f'/{slug}/',shell(f'{TITLES.get(slug,title)} | Stack For Free',desc_of(p),f'/{slug}/',f'<article class="doc"><p class="kicker">{upd}</p><h1>{html.escape(title)}</h1>{disc}{body}</article>'))
     urls.append(f'/{slug}/')
 # home
 cards=''.join(f'<a class="card" href="/{s}/"><span class="tool">{html.escape(html.unescape(pages[s]["title"]["rendered"]).replace("Best Free ","").split(" in 20")[0].split(" Alternatives")[0]).lstrip("0123456789 ")}</span><span class="sub">free alternatives</span></a>' for s in sorted(ALT))
